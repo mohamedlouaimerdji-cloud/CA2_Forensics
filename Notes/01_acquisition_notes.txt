@@ -3,7 +3,6 @@ Case: Lumma Stealer traffic analysis (CA2, Incident Analysis & Response)
 Analyst: TUF-DASH-F15 (student)
 All times UTC unless stated. Local time zone at acquisition: Europe/Paris (UTC+01:00).
 Record compiled 2026-12-02 from the custody log, file metadata and screenshots 01-10.
-[Items marked TO CONFIRM still need checking by the analyst.]
 
 ------------------------------------------------------------
 1. SOURCE
@@ -40,7 +39,7 @@ Entry 1  2026-12-01 23:59:36  Zip hashed after download into Original_Evidence.
          MD5     C09C5FB1F414817D314DE4569ED9FFBF                     (screenshot 04)
 
 Entry 2  2026-12-02 00:06:08  INVALID - hashed the extraction FOLDER, not the pcap.
-         Windows "Extract All" created a folder named
+         Windows File Explorer "Extract All" created a folder named
          2026-01-31-traffic-analysis-exercise.pcap containing the file.
          Size shown as 1, hash fields empty.                           (screenshot 05)
 
@@ -61,8 +60,9 @@ Entry 5  2026-12-02 00:12:08  Working copy re-created and verified.
 
 Entry 6  2026-12-02 00:24:01  Source zip found missing from Original_Evidence;
          restored and re-hashed. SHA-256 identical to entry 1.         (screenshot 10)
-         Cause of the zip going missing: TO CONFIRM (moved/deleted by mistake,
-         or removed by antivirus?).
+         Cause: zip deleted by mistake by the analyst (not removed by antivirus).
+         Restored copy is bit-for-bit identical to the original (same SHA-256),
+         so evidence integrity was not affected.
 
 Independent verification: 2026-12-02 ~00:20 UTC, both pcap copies re-hashed with
 GNU coreutils sha256sum 9.4 (Linux), via the AI assistant's workspace:
@@ -79,7 +79,7 @@ Host:        Windows (x64) laptop, endpoint protection (Windows Defender) left e
 Hashing:     PowerShell 5.1.26100.9818 Get-FileHash (SHA-256 + MD5),
              via hash_evidence.ps1 (script in appendix)
 Second hash: GNU coreutils sha256sum 9.4
-Extraction:  Windows File Explorer "Extract All" (TO CONFIRM - or 7-Zip?)
+Extraction:  Windows File Explorer "Extract All" (created the subfolder behind entries 2-3)
 Analysis:    Wireshark 4.6.8 (v4.6.8-0-ge677bf052328)
 Also installed, not used for this evidence type: Autopsy (disk images)
 
