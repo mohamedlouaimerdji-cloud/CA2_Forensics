@@ -18,7 +18,7 @@ script, screenshots and investigator notes.
 | Evidence type | Packet capture (pcap) |
 | Trigger | SOC alert *ET MALWARE Lumma Stealer Victim Fingerprinting Activity*, 2026-01-27 23:05 UTC |
 | Environment | AD domain `win11office[.]com`, LAN `10.1.21.0/24` |
-| Analysis tool | Wireshark (on the verified working copy only) |
+| Analysis tool | Wireshark 4.6.8 (on the verified working copy only) |
 
 ## Evidence integrity
 

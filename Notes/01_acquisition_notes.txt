@@ -80,7 +80,7 @@ Hashing:     PowerShell 5.1.26100.9818 Get-FileHash (SHA-256 + MD5),
              via hash_evidence.ps1 (script in appendix)
 Second hash: GNU coreutils sha256sum 9.4
 Extraction:  Windows File Explorer "Extract All" (TO CONFIRM - or 7-Zip?)
-Analysis:    Wireshark version TO CONFIRM (Help -> About)
+Analysis:    Wireshark 4.6.8 (v4.6.8-0-ge677bf052328)
 Also installed, not used for this evidence type: Autopsy (disk images)
 
 ------------------------------------------------------------
@@ -107,5 +107,6 @@ Notes              this file
 ------------------------------------------------------------
 6. NEXT STEP
 ------------------------------------------------------------
-Before analysis: record Wireshark version; set time display to UTC.
+Before analysis: set time display to UTC (View -> Time Display Format).
+Working copy opened in Wireshark 2026-12-02 ~00:40 UTC to confirm it loads; not saved.
 After analysis: re-hash Working_Copy pcap and log it (should still be F755444D...D7833).
