@@ -1,0 +1,111 @@
+CA2 - EVIDENCE ACQUISITION NOTES
+Case: Lumma Stealer traffic analysis (CA2, Incident Analysis & Response)
+Analyst: TUF-DASH-F15 (student)
+All times UTC unless stated. Local time zone at acquisition: Europe/Paris (UTC+01:00).
+Record compiled 2026-12-02 from the custody log, file metadata and screenshots 01-10.
+[Items marked TO CONFIRM still need checking by the analyst.]
+
+------------------------------------------------------------
+1. SOURCE
+------------------------------------------------------------
+Publisher:  malware-traffic-analysis.net (Brad Duncan)
+Exercise:   "2026-01-31 - Traffic Analysis Exercise: Lumma in the Room-ah"
+URL:        https://www.malware-traffic-analysis.net/2026/01/31/index.html
+Published file: 2026-01-31-traffic-analysis-exercise.pcap.zip
+Published size: 21,724,195 bytes
+Zip password:   per the site's published scheme on its "About" page (screenshot 03)
+Answers page:   linked from the exercise page. NOT opened before analysis.
+Source warnings: the About page says pcaps may contain malware, may be flagged
+                 by antivirus, and carry an infection risk on Windows hosts (screenshot 03).
+
+Scenario as given by the source (screenshots 01-02):
+- SOC alert: ET MALWARE Lumma Stealer Victim Fingerprinting Activity
+- Triggered on traffic from 153.92.1[.]49 over TCP port 80, 2026-01-27 23:05 UTC
+- LAN 10.1.21.0/24, domain win11office[.]com, AD name WIN11OFFICE
+- DC 10.1.21.2 (WIN-LU4L24X3UB7), gateway 10.1.21.1, broadcast 10.1.21.255
+- Task: identify infected client IP, MAC, host name, user account, user's full
+  name, and the domain at 153.92.1[.]49 that triggered the alert.
+
+Why this dataset: publicly published training set with a realistic AD/SOC
+scenario, a single capture of manageable size, and a credential-stealing
+malware family that raises a plausible GDPR Art. 33 / NIS2 reporting question.
+Users and hosts in the capture are part of a lab environment, not real data subjects.
+
+------------------------------------------------------------
+2. ACQUISITION AND HANDLING (matches custody_log.csv)
+------------------------------------------------------------
+Entry 1  2026-12-01 23:59:36  Zip hashed after download into Original_Evidence.
+         Size 21,724,195 bytes = published size (first integrity check passed).
+         SHA-256 754B777A5CABE079B86B93663AD9D71E1767174D7CE513F19BC7710F8B0AA573
+         MD5     C09C5FB1F414817D314DE4569ED9FFBF                     (screenshot 04)
+
+Entry 2  2026-12-02 00:06:08  INVALID - hashed the extraction FOLDER, not the pcap.
+         Windows "Extract All" created a folder named
+         2026-01-31-traffic-analysis-exercise.pcap containing the file.
+         Size shown as 1, hash fields empty.                           (screenshot 05)
+
+Entry 3  2026-12-02 00:07:06  INVALID - same folder copied to Working_Copy; script
+         reported a false MATCH because both hash values were empty.  (screenshot 06)
+
+         Detection: empty hash fields and an implausible size of 1 byte.
+         Fix: script amended to refuse folders and empty hashes; pcap moved
+         out of the extraction folder; empty folder copy removed from Working_Copy.
+
+Entry 4  2026-12-02 00:11:42  CORRECTION - pcap hashed as a file.
+         Size 27,242,609 bytes
+         SHA-256 F755444D0B6EAC847E07B73DEA0774084B232D8577F536547A12F39B959D7833
+         MD5     C55EF41F34D6C20F5B2988A59835279E                     (screenshot 07)
+
+Entry 5  2026-12-02 00:12:08  Working copy re-created and verified.
+         SHA-256 identical to entry 4 -> MATCH.                        (screenshot 08)
+
+Entry 6  2026-12-02 00:24:01  Source zip found missing from Original_Evidence;
+         restored and re-hashed. SHA-256 identical to entry 1.         (screenshot 10)
+         Cause of the zip going missing: TO CONFIRM (moved/deleted by mistake,
+         or removed by antivirus?).
+
+Independent verification: 2026-12-02 ~00:20 UTC, both pcap copies re-hashed with
+GNU coreutils sha256sum 9.4 (Linux), via the AI assistant's workspace:
+f755444d0b6eac847e07b73dea0774084b232d8577f536547a12f39b959d7833 for both,
+identical to the PowerShell result (two independent tools agree).
+
+Custody log entries were never edited or deleted; errors are recorded as
+corrections.
+
+------------------------------------------------------------
+3. TOOLS AND ENVIRONMENT
+------------------------------------------------------------
+Host:        Windows (x64) laptop, endpoint protection (Windows Defender) left enabled
+Hashing:     PowerShell 5.1.26100.9818 Get-FileHash (SHA-256 + MD5),
+             via hash_evidence.ps1 (script in appendix)
+Second hash: GNU coreutils sha256sum 9.4
+Extraction:  Windows File Explorer "Extract All" (TO CONFIRM - or 7-Zip?)
+Analysis:    Wireshark version TO CONFIRM (Help -> About)
+Also installed, not used for this evidence type: Autopsy (disk images)
+
+------------------------------------------------------------
+4. FOLDER LAYOUT
+------------------------------------------------------------
+Original_Evidence  zip + extracted pcap (read-only by procedure, never analysed)
+Working_Copy       verified copy - the ONLY file opened for analysis
+Screenshots        01-10, numbered to match the custody log
+Exports            for analysis outputs
+Notes              this file
+
+------------------------------------------------------------
+5. SAFETY / ETHICS PRECAUTIONS
+------------------------------------------------------------
+- Analysis confined to the verified working copy.
+- No files to be exported from the pcap and executed.
+- Antivirus not disabled; if it quarantines evidence, record it and do not override.
+- Answers page not consulted before own analysis; if checked afterwards,
+  state this in the methodology.
+- Public training data only; no real personal data processed.
+- AI assistance (Claude) used for setup guidance, the hashing script and these
+  notes; this chat to be included verbatim in Appendix A.
+
+------------------------------------------------------------
+6. NEXT STEP
+------------------------------------------------------------
+Before analysis: record Wireshark version; set time display to UTC.
+After analysis: re-hash Working_Copy pcap and log it (should still be F755444D...D7833).

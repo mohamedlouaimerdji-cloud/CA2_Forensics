@@ -1,0 +1,20 @@
+# Evidence files are NOT committed: they contain live malware traffic and are
+# redistributed only by the original publisher. Integrity is proven by the
+# SHA-256 hashes in custody_log.csv - re-download from the source and compare.
+*.pcap
+*.pcapng
+*.pcap.zip
+*.zip
+Original_Evidence/*
+Working_Copy/*
+!Original_Evidence/.gitkeep
+!Working_Copy/.gitkeep
+
+# Files exported from the capture (may contain malware)
+Exports/*
+!Exports/.gitkeep
+
+# OS clutter
+Thumbs.db
+desktop.ini
+.DS_Store
