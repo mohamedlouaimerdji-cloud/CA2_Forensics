@@ -21,10 +21,15 @@
 
 | Item | Value |
 |---|---|
-| First packet (UTC) | |
-| Last packet (UTC) | |
-| Duration | |
-| Number of packets | 51,181 (status bar, screenshot 14) |
+| First packet (UTC) | 2026-01-27 23:04:03 (dialog shows 2026-01-28 00:04:03 – analyst's local time, UTC+1; matches frame 1) |
+| Last packet (UTC) | 2026-01-27 23:14:27 (dialog shows 2026-01-28 00:14:27 local, UTC+1) |
+| Duration | 00:10:23 (623.925 s) |
+| Number of packets | 51,181 |
+| Bytes | 26,423,689 |
+| Wireshark-computed hashes of the working copy | SHA-256 `f755444d0b6eac847e07b73dea0774084b232d8577f536547a12f39b959d7833` (matches PowerShell, custody log entries 4–5 – second, independent tool); SHA-1 `3c97dcb124fb4b7f21b82bf6c356640d9528e4f4` |
+| Source | Statistics → Capture File Properties, screenshot 20 |
+
+> **Time zone note:** the Capture File Properties dialog displays times in the analyst's local time zone (Europe/Paris, UTC+1), while the packet list is set to UTC. All times in these notes are UTC.
 
 ## 2. The six exercise questions
 
