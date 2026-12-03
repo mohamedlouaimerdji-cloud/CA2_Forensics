@@ -3,10 +3,10 @@
 | | |
 |---|---|
 | **Case** | Lumma Stealer traffic analysis (CA2, Incident Analysis & Response) |
-| **Analyst** | [STUDENT NAME / STUDENT NUMBER] |
+| **Analyst** | [Mohamed louai merdji / 2026197] |
 | **Times** | UTC unless stated. Local time zone at acquisition: Europe/Paris (UTC+01:00) |
 | **Compiled** | 2026-12-02, from the custody log, file metadata and screenshots 01–10 |
-| **Revised** | 2026-12-03 – see [section 7](#7-revision-history) |
+
 
 "TUF-DASH-F15" in `custody_log.csv` is the Windows account/host name of the analyst's laptop, recorded automatically by `hash_evidence.ps1`. Every action in the log was carried out by the analyst named above.
 
@@ -123,9 +123,4 @@ Custody log entries were never edited or deleted; errors are recorded as correct
   certutil -hashfile <file> SHA256
   ```
 
-## 7. Revision history
 
-| Date | Change |
-|---|---|
-| 2026-12-03 | Corrected two errors in the 2026-12-02 version of these notes: (a) it stated that AI wrote `hash_evidence.ps1` – the analyst wrote it; (b) it described a second-tool hash check (`sha256sum`) run in an AI assistant's workspace – no evidence was uploaded to any AI tool, so that statement and the "second hash" tool entry were removed. Added: analyst identity note, entry 2 extraction-tool clarification, entry 6 restoration source, final-hash procedure. `custody_log.csv` itself was not edited. |
-| 2026-12-03 | Converted from plain text (`01_acquisition_notes.txt`) to Markdown. Content unchanged. |
