@@ -73,7 +73,7 @@ Filter: `http.request or tls.handshake.type == 1` (server name added as a column
 | Gap | Why | What would have answered it |
 |---|---|---|
 | Content of TLS sessions | Encrypted | TLS keys from memory / endpoint logs |
-| LDAP directory queries/results between 10.1.21.58 and DC 10.1.21.2 (e.g. user's full name) | LDAP is protected by SASL GSS-API privacy (Kerberos-encrypted); no readable searchResEntry (screenshot 16) | DC directory/audit logs, or a memory image of the host |
+| LDAP directory queries/results between 10.1.21.58 and DC 10.1.21.2 (e.g. user's full name) | LDAP is protected by SASL GSS-API privacy, Kerberos ticket encrypted with AES256-CTS-HMAC-SHA1-96 (frame 22986); no readable searchResEntry (screenshot 16) | DC directory/audit logs, or a memory image of the host |
 | Which process made the connections | Pcap has no host-side data | Memory image, EDR / Sysmon logs |
 | What was stolen from the host | Only network traffic captured | Disk image (browser profiles, staging files) |
 | | | |
