@@ -30,12 +30,12 @@
 
 | # | Question | Answer | Filter used | Frame(s) | Time (UTC) | Corroborated by (frame) | Confidence | Screenshot |
 |---|---|---|---|---|---|---|---|---|
-| 1 | Infected client IP | | `ip.addr == 153.92.1.49` | | | | | 11 |
-| 2 | Infected client MAC | | `dhcp` / Ethernet src | | | | | |
+| 1 | Infected client IP | `10.1.21.58` | `ip.addr == 153.92.1.49 and http.request` | 24500 | 2026-01-27 23:05:39 | ARP frames 14/16/18 ("Tell 10.1.21.58" from the same MAC) | Established | 12, 11 |
+| 2 | Infected client MAC | `00:21:5d:c8:0e:f2` (Intel) | Ethernet II Src in frame 24500 | 24500 | 2026-01-27 23:05:39 | ARP frames 14/16/18; DHCP frame 1 | Established | 13, 11 |
 | 3 | Host name | | `dhcp` (option 12) | | | `nbns` / `kerberos.CNameString contains "$"` | | |
 | 4 | User account | | `kerberos.CNameString and !(kerberos.CNameString contains "$")` | | | | | |
 | 5 | User's full name | | `ldap` | | | | | |
-| 6 | Domain at 153.92.1[.]49 | | `ip.addr == 153.92.1.49 and http.request` | | | `dns.a == 153.92.1.49` | | |
+| 6 | Domain at 153.92.1[.]49 | `whitepepper[.]su` | `ip.addr == 153.92.1.49 and http.request` (Host header) | 24500 | 2026-01-27 23:05:39 | Not yet – check `dns.a == 153.92.1.49` | Suggested (until DNS check) | 13 |
 
 ## 3. External destinations after infection
 
@@ -43,6 +43,7 @@ Filter: `http.request or tls.handshake.type == 1` (server name added as a column
 
 | First seen (UTC) | Destination domain | IP | Protocol / port | Frame | What it suggests | Confidence |
 |---|---|---|---|---|---|---|
+| 2026-01-27 23:05:39 | `whitepepper[.]su` | 153.92.1[.]49 | HTTP / TCP 80 | 24500 | Malware check-in (`GET /api/set_agent?id=...`); User-Agent imitates Chrome 144 on Windows 10 | Established (traffic); Suggested (that it is Lumma C2) |
 | | | | | | | |
 
 ## 4. Data volumes (exfiltration question)
@@ -57,8 +58,12 @@ Filter: `http.request or tls.handshake.type == 1` (server name added as a column
 
 | Time (UTC) | Event | Source frames | Confidence | Note |
 |---|---|---|---|---|
-| | | | | |
+| 2026-01-27 23:04:03 | 10.1.21.58 obtains its IP address by DHCP (Discover/Offer/Request/ACK) | 1–4 | Established | Start of capture |
+| 2026-01-27 23:04:05 | MAC `00:21:5d:c8:0e:f2` announces itself as 10.1.21.58 (ARP) | 14, 16, 18 | Established | |
 | 2026-01-27 23:05 | SOC alert fires: ET MALWARE Lumma Stealer Victim Fingerprinting Activity | Source scenario (screenshot 01–02) | Established (per source) | Alert time from scenario, not from the capture – check it against the matching frame |
+| 2026-01-27 23:05:39 | First check-in: `GET /api/set_agent` to `whitepepper[.]su` | 24500 | Established | Matches the alert time |
+| 2026-01-27 23:05:40 | First `POST` to the same URL – data sent to the server | 24601 | Established (sent); Suggested (contents = host fingerprint) | 1,197-byte frame; contents not yet examined |
+| 2026-01-27 23:05:47 | Second check-in: `GET` then `POST` to the same URL | 25270, 25286 | Established | Repeats the pattern ~8 s later |
 | | | | | |
 
 ## 6. What the evidence cannot show
