@@ -34,7 +34,7 @@
 | 2 | Infected client MAC | `00:21:5d:c8:0e:f2` (Intel) | Ethernet II Src in frame 24500 | 24500 | 2026-01-27 23:05:39 | ARP frames 14/16/18; DHCP frame 1 | Established | 13, 11 |
 | 3 | Host name | `DESKTOP-ES9F3ML` | `dhcp` (frame 3, Option 12 Host Name) | 3 | 2026-01-27 23:04:03 | NBNS registrations frames 5, 7, 9, 11 (same name); Kerberos AS-REQ frame 214 addresses field; same frame also shows Client MAC `00:21:5d:c8:0e:f2` requesting 10.1.21.58 | Established | 14, 11 |
 | 4 | User account | `gwyatt` (realm `WIN11OFFICE`) | `kerberos.CNameString and !(kerberos.CNameString contains "$")` | 214 | 2026-01-27 23:04:24 | Same Kerberos exchange only so far (frames 222, 224) – to be corroborated by LDAP in Q5 | Suggested (until a second, independent source) | 15 |
-| 5 | User's full name | | `ldap` | | | | | |
+| 5 | User's full name | Gabriel Wyatt | `frame contains 79:00:61:00:74:00:74:00` ("yatt" in UTF-16) → SAMR QueryUserInfo response from DC | 28574 | 2026-01-27 23:06:12 | Account Name field in the same response to be checked (should read `gwyatt`); LDAP not usable (encrypted, screenshot 16) | Suggested (until Account Name confirmed) | 17 |
 | 6 | Domain at 153.92.1[.]49 | `whitepepper[.]su` | `ip.addr == 153.92.1.49 and http.request` (Host header) | 24500 | 2026-01-27 23:05:39 | Not yet – check `dns.a == 153.92.1.49` | Suggested (until DNS check) | 13 |
 
 ## 3. External destinations after infection
@@ -62,10 +62,12 @@ Filter: `http.request or tls.handshake.type == 1` (server name added as a column
 | 2026-01-27 23:04:04 | Host registers NetBIOS names `DESKTOP-ES9F3ML` and domain `WIN11OFFICE` from temporary address 169.254.227.202 | 5–13 | Established | Link-local address used before DHCP completed |
 | 2026-01-27 23:04:05 | MAC `00:21:5d:c8:0e:f2` announces itself as 10.1.21.58 (ARP) | 14, 16, 18 | Established | |
 | 2026-01-27 23:04:24 | User `gwyatt` authenticates to the domain `WIN11OFFICE` from `DESKTOP-ES9F3ML` (Kerberos AS-REQ to DC 10.1.21.2) | 214, 222, 224 | Suggested | Logon ~75 s before the first malware check-in; AS-REQ also names `DESKTOP-ES9F3ML<20>` |
+| 2026-01-27 23:04:24 | SAMR user lookup by the host during logon (LookupNames / QueryUserInfo) | 353, 358 | Established (traffic) | Routine at logon |
 | 2026-01-27 23:05 | SOC alert fires: ET MALWARE Lumma Stealer Victim Fingerprinting Activity | Source scenario (screenshot 01–02) | Established (per source) | Alert time from scenario, not from the capture – check it against the matching frame |
 | 2026-01-27 23:05:39 | First check-in: `GET /api/set_agent` to `whitepepper[.]su` | 24500 | Established | Matches the alert time |
 | 2026-01-27 23:05:40 | First `POST` to the same URL – data sent to the server | 24601 | Established (sent); Suggested (contents = host fingerprint) | 1,197-byte frame; contents not yet examined |
 | 2026-01-27 23:05:47 | Second check-in: `GET` then `POST` to the same URL | 25270, 25286 | Established | Repeats the pattern ~8 s later |
+| 2026-01-27 23:06:12 – 23:06:15 | Burst of 20+ SAMR/LSARPC account lookups from 10.1.21.58 to DC 10.1.21.2 (LookupNames, lsa_LookupNames3, QueryUserInfo, LookupRids) | 28336–47219 | Established (traffic); Suggested (purpose: possible domain account reconnaissance by the malware, or normal Windows activity) | ~25 s after the second check-in; purpose cannot be determined from the network alone |
 | | | | | |
 
 ## 6. What the evidence cannot show
