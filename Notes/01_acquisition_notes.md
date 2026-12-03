@@ -3,7 +3,7 @@
 | | |
 |---|---|
 | **Case** | Lumma Stealer traffic analysis (CA2, Incident Analysis & Response) |
-| **Analyst** | [Mohamed louai merdji / 2026197] |
+| **Analyst**| Mohamed Louai Merdji / 2026197
 | **Times** | UTC unless stated. Local time zone at acquisition: Europe/Paris (UTC+01:00) |
 | **Compiled** | 2026-12-02, from the custody log, file metadata and screenshots 01–10 |
 
@@ -75,7 +75,7 @@ Working copy re-created and verified. SHA-256 identical to entry 4 → **MATCH**
 Source zip found missing from `Original_Evidence`; restored and re-hashed. SHA-256 identical to entry 1. *(screenshot 10)*
 
 - **Cause:** zip deleted by mistake by the analyst (not removed by antivirus).
-- **Restored from:** [TO CONFIRM – Windows Recycle Bin, OR re-downloaded from the publisher URL in section 1]. If re-downloaded, this is a second acquisition of the same published file, not a restoration.
+- **Restored from:** Windows Recycle Bin.
 - Restored copy is bit-for-bit identical to the original (same SHA-256), so evidence integrity was not affected.
 
 Custody log entries were never edited or deleted; errors are recorded as corrections.
