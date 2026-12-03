@@ -4,7 +4,7 @@
 |---|---|
 | **Evidence analysed** | `Working_Copy/2026-01-31-traffic-analysis-exercise.pcap` (SHA-256 `F755444D...D7833`, verified in custody log entry 5) |
 | **Tool** | Wireshark 4.6.8, time display set to UTC Date and Time of Day |
-| **Analysis started (UTC)** | |
+| **Analysis started (UTC)** | 2026-12-03 ~14:46 (working copy opened in Wireshark; earlier 2026-12-02 ~00:40 open was a load check only) |
 | **Analysis finished (UTC)** | |
 
 ## Confidence levels
