@@ -24,7 +24,7 @@
 | First packet (UTC) | |
 | Last packet (UTC) | |
 | Duration | |
-| Number of packets | |
+| Number of packets | 51,181 (status bar, screenshot 14) |
 
 ## 2. The six exercise questions
 
@@ -32,7 +32,7 @@
 |---|---|---|---|---|---|---|---|---|
 | 1 | Infected client IP | `10.1.21.58` | `ip.addr == 153.92.1.49 and http.request` | 24500 | 2026-01-27 23:05:39 | ARP frames 14/16/18 ("Tell 10.1.21.58" from the same MAC) | Established | 12, 11 |
 | 2 | Infected client MAC | `00:21:5d:c8:0e:f2` (Intel) | Ethernet II Src in frame 24500 | 24500 | 2026-01-27 23:05:39 | ARP frames 14/16/18; DHCP frame 1 | Established | 13, 11 |
-| 3 | Host name | | `dhcp` (option 12) | | | `nbns` / `kerberos.CNameString contains "$"` | | |
+| 3 | Host name | `DESKTOP-ES9F3ML` | `dhcp` (frame 3, Option 12 Host Name) | 3 | 2026-01-27 23:04:03 | NBNS registrations frames 5, 7, 9, 11 (same name); same frame also shows Client MAC `00:21:5d:c8:0e:f2` requesting 10.1.21.58 | Established | 14, 11 |
 | 4 | User account | | `kerberos.CNameString and !(kerberos.CNameString contains "$")` | | | | | |
 | 5 | User's full name | | `ldap` | | | | | |
 | 6 | Domain at 153.92.1[.]49 | `whitepepper[.]su` | `ip.addr == 153.92.1.49 and http.request` (Host header) | 24500 | 2026-01-27 23:05:39 | Not yet – check `dns.a == 153.92.1.49` | Suggested (until DNS check) | 13 |
@@ -58,7 +58,8 @@ Filter: `http.request or tls.handshake.type == 1` (server name added as a column
 
 | Time (UTC) | Event | Source frames | Confidence | Note |
 |---|---|---|---|---|
-| 2026-01-27 23:04:03 | 10.1.21.58 obtains its IP address by DHCP (Discover/Offer/Request/ACK) | 1–4 | Established | Start of capture |
+| 2026-01-27 23:04:03 | `DESKTOP-ES9F3ML` (MAC `00:21:5d:c8:0e:f2`) obtains 10.1.21.58 by DHCP (Discover/Offer/Request/ACK) | 1–4 | Established | Start of capture; host name in DHCP Option 12 |
+| 2026-01-27 23:04:04 | Host registers NetBIOS names `DESKTOP-ES9F3ML` and domain `WIN11OFFICE` from temporary address 169.254.227.202 | 5–13 | Established | Link-local address used before DHCP completed |
 | 2026-01-27 23:04:05 | MAC `00:21:5d:c8:0e:f2` announces itself as 10.1.21.58 (ARP) | 14, 16, 18 | Established | |
 | 2026-01-27 23:05 | SOC alert fires: ET MALWARE Lumma Stealer Victim Fingerprinting Activity | Source scenario (screenshot 01–02) | Established (per source) | Alert time from scenario, not from the capture – check it against the matching frame |
 | 2026-01-27 23:05:39 | First check-in: `GET /api/set_agent` to `whitepepper[.]su` | 24500 | Established | Matches the alert time |
