@@ -35,7 +35,7 @@
 | 3 | Host name | `DESKTOP-ES9F3ML` | `dhcp` (frame 3, Option 12 Host Name) | 3 | 2026-01-27 23:04:03 | NBNS registrations frames 5, 7, 9, 11 (same name); Kerberos AS-REQ frame 214 addresses field; same frame also shows Client MAC `00:21:5d:c8:0e:f2` requesting 10.1.21.58 | Established | 14, 11 |
 | 4 | User account | `gwyatt` (realm `WIN11OFFICE`) | `kerberos.CNameString and !(kerberos.CNameString contains "$")` | 214 | 2026-01-27 23:04:24 | SAMR QueryUserInfo response from DC, frame 28574: Account Name `gwyatt` (independent of Kerberos) | Established | 15, 18 |
 | 5 | User's full name | Gabriel Wyatt | `frame contains 79:00:61:00:74:00:74:00` ("yatt" in UTF-16) → SAMR QueryUserInfo response from DC | 28574 | 2026-01-27 23:06:12 | Same response gives Account Name `gwyatt` (frame 28574), matching the Kerberos logon account (frame 214); LDAP not usable (encrypted, screenshot 16) | Established | 17, 18 |
-| 6 | Domain at 153.92.1[.]49 | `whitepepper[.]su` | `ip.addr == 153.92.1.49 and http.request` (Host header) | 24500 | 2026-01-27 23:05:39 | Not yet – check `dns.a == 153.92.1.49` | Suggested (until DNS check) | 13 |
+| 6 | Domain at 153.92.1[.]49 | `whitepepper[.]su` | `ip.addr == 153.92.1.49 and http.request` (Host header) | 24500 | 2026-01-27 23:05:39 | DNS: query frame 23721 / response frame 23723 (23:05:36) – `whitepepper[.]su` A → 153.92.1[.]49, answered by DC/DNS 10.1.21.2; repeated at 23:05:38 and 23:05:46 | Established | 13, 19 |
 
 ## 3. External destinations after infection
 
@@ -63,6 +63,7 @@ Filter: `http.request or tls.handshake.type == 1` (server name added as a column
 | 2026-01-27 23:04:05 | MAC `00:21:5d:c8:0e:f2` announces itself as 10.1.21.58 (ARP) | 14, 16, 18 | Established | |
 | 2026-01-27 23:04:24 | User `gwyatt` authenticates to the domain `WIN11OFFICE` from `DESKTOP-ES9F3ML` (Kerberos AS-REQ to DC 10.1.21.2) | 214, 222, 224 | Established (account confirmed by SAMR, frame 28574) | Logon ~75 s before the first malware check-in; AS-REQ also names `DESKTOP-ES9F3ML<20>` |
 | 2026-01-27 23:04:24 | SAMR user lookup by the host during logon (LookupNames / QueryUserInfo) | 353, 358 | Established (traffic) | Routine at logon |
+| 2026-01-27 23:05:36 | Host resolves `whitepepper[.]su` → 153.92.1[.]49 via internal DNS 10.1.21.2 | 23721, 23723 | Established | 3 s before first check-in; HTTPS-record queries return only an SOA from ns1.reg[.]ru |
 | 2026-01-27 23:05 | SOC alert fires: ET MALWARE Lumma Stealer Victim Fingerprinting Activity | Source scenario (screenshot 01–02) | Established (per source) | Alert time from scenario, not from the capture – check it against the matching frame |
 | 2026-01-27 23:05:39 | First check-in: `GET /api/set_agent` to `whitepepper[.]su` | 24500 | Established | Matches the alert time |
 | 2026-01-27 23:05:40 | First `POST` to the same URL – data sent to the server | 24601 | Established (sent); Suggested (contents = host fingerprint) | 1,197-byte frame; contents not yet examined |
