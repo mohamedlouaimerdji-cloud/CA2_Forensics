@@ -1,8 +1,12 @@
 CA2 - EVIDENCE ACQUISITION NOTES
 Case: Lumma Stealer traffic analysis (CA2, Incident Analysis & Response)
-Analyst: TUF-DASH-F15 (student)
+Analyst: [STUDENT NAME / STUDENT NUMBER]
+         "TUF-DASH-F15" in custody_log.csv is the Windows account/host name of
+         the analyst's laptop, recorded automatically by hash_evidence.ps1.
+         Every action in the log was carried out by the analyst named above.
 All times UTC unless stated. Local time zone at acquisition: Europe/Paris (UTC+01:00).
 Record compiled 2026-12-02 from the custody log, file metadata and screenshots 01-10.
+Revised 2026-12-03: see section 7 (revision history).
 
 ------------------------------------------------------------
 1. SOURCE
@@ -39,6 +43,9 @@ Entry 1  2026-12-01 23:59:36  Zip hashed after download into Original_Evidence.
          MD5     C09C5FB1F414817D314DE4569ED9FFBF                     (screenshot 04)
 
 Entry 2  2026-12-02 00:06:08  INVALID - hashed the extraction FOLDER, not the pcap.
+         Clarification: the log's Action text reads "7-Zip/Explorer". The tool
+         actually used was Windows File Explorer "Extract All" only; 7-Zip was
+         not used. The log entry is left unedited and corrected here.
          Windows File Explorer "Extract All" created a folder named
          2026-01-31-traffic-analysis-exercise.pcap containing the file.
          Size shown as 1, hash fields empty.                           (screenshot 05)
@@ -61,13 +68,11 @@ Entry 5  2026-12-02 00:12:08  Working copy re-created and verified.
 Entry 6  2026-12-02 00:24:01  Source zip found missing from Original_Evidence;
          restored and re-hashed. SHA-256 identical to entry 1.         (screenshot 10)
          Cause: zip deleted by mistake by the analyst (not removed by antivirus).
+         Restored from: [TO CONFIRM - Windows Recycle Bin, OR re-downloaded from
+         the publisher URL in section 1]. If re-downloaded, this is a second
+         acquisition of the same published file, not a restoration.
          Restored copy is bit-for-bit identical to the original (same SHA-256),
          so evidence integrity was not affected.
-
-Independent verification: 2026-12-02 ~00:20 UTC, both pcap copies re-hashed with
-GNU coreutils sha256sum 9.4 (Linux), via the AI assistant's workspace:
-f755444d0b6eac847e07b73dea0774084b232d8577f536547a12f39b959d7833 for both,
-identical to the PowerShell result (two independent tools agree).
 
 Custody log entries were never edited or deleted; errors are recorded as
 corrections.
@@ -78,7 +83,6 @@ corrections.
 Host:        Windows (x64) laptop, endpoint protection (Windows Defender) left enabled
 Hashing:     PowerShell 5.1.26100.9818 Get-FileHash (SHA-256 + MD5),
              via hash_evidence.ps1 (script in appendix)
-Second hash: GNU coreutils sha256sum 9.4
 Extraction:  Windows File Explorer "Extract All" (created the subfolder behind entries 2-3)
 Analysis:    Wireshark 4.6.8 (v4.6.8-0-ge677bf052328)
 Also installed, not used for this evidence type: Autopsy (disk images)
@@ -101,12 +105,34 @@ Notes              this file
 - Answers page not consulted before own analysis; if checked afterwards,
   state this in the methodology.
 - Public training data only; no real personal data processed.
-- AI assistance (Claude) used for setup guidance, the hashing script and these
-  notes; this chat to be included verbatim in Appendix A.
+- AI assistance (Claude) used for setup guidance and for drafting these notes;
+  this chat to be included verbatim in Appendix A. hash_evidence.ps1 was
+  written by the analyst. No evidence files (zip or pcap) were uploaded to
+  any AI tool.
 
 ------------------------------------------------------------
 6. NEXT STEP
 ------------------------------------------------------------
 Before analysis: set time display to UTC (View -> Time Display Format).
 Working copy opened in Wireshark 2026-12-02 ~00:40 UTC to confirm it loads; not saved.
-After analysis: re-hash Working_Copy pcap and log it (should still be F755444D...D7833).
+After analysis, log three final hashes with hash_evidence.ps1:
+  1. Working_Copy pcap, -CompareTo the Original_Evidence pcap (expect MATCH,
+     F755444D...D7833).
+  2. Original_Evidence pcap (expect F755444D...D7833, unchanged).
+  3. Original_Evidence zip (expect 754B777A...0AA573, unchanged).
+Optional second tool, built into Windows, for each file:
+  certutil -hashfile <file> SHA256
+Record the result and screenshot it.
+
+------------------------------------------------------------
+7. REVISION HISTORY
+------------------------------------------------------------
+2026-12-03  Corrected two errors in the 2026-12-02 version of these notes:
+            (a) it stated that AI wrote hash_evidence.ps1 - the analyst wrote it;
+            (b) it described a second-tool hash check (sha256sum) run in an AI
+                assistant's workspace - no evidence was uploaded to any AI
+                tool, so that statement and the "second hash" tool entry were
+                removed.
+            Added: analyst identity note, entry 2 extraction-tool clarification,
+            entry 6 restoration source, final-hash procedure.
+            custody_log.csv itself was not edited.

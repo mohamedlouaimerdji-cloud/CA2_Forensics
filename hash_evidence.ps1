@@ -3,9 +3,9 @@
   Computes SHA-256 and MD5 of an evidence file and appends a row to custody_log.csv.
 
   Usage (PowerShell, from inside your CA2_Forensics folder):
-    .\hash_evidence.ps1 -File ".\01_Original_Evidence\<file>.pcap.zip" -Action "Acquired from malware-traffic-analysis.net"
-    .\hash_evidence.ps1 -File ".\02_Working_Copy\<file>.pcap" -Action "Pre-analysis hash of working copy"
-    .\hash_evidence.ps1 -File ".\02_Working_Copy\<file>.pcap" -Action "Post-analysis integrity check" -CompareTo ".\01_Original_Evidence\<file>.pcap"
+    .\hash_evidence.ps1 -File ".\Original_Evidence\<file>.pcap.zip" -Action "Acquired from malware-traffic-analysis.net"
+    .\hash_evidence.ps1 -File ".\Working_Copy\<file>.pcap" -Action "Pre-analysis hash of working copy"
+    .\hash_evidence.ps1 -File ".\Working_Copy\<file>.pcap" -Action "Post-analysis integrity check" -CompareTo ".\Original_Evidence\<file>.pcap"
 
   If PowerShell blocks the script, run this once in the same window:
     Set-ExecutionPolicy -Scope Process -ExecutionPolicy Bypass
