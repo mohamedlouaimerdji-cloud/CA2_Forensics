@@ -59,7 +59,7 @@ Filter: `http.request or tls.handshake.type == 1` (server name added as a column
 
 ### Content of the first C2 exchange (plain HTTP)
 
-Follow → HTTP Stream on frame 24601; full text in `Notes/streams/http_stream_whitepepper_frames24500-24601.txt`.
+Follow → HTTP Stream on frame 24601 (`tcp.stream eq 99`, 16 kB, 3 turns; screenshot 28 shows the end of the POST and the `cant open archive` reply); full text in `Notes/streams/http_stream_whitepepper_frames24500-24601.txt`.
 
 | Item | What the stream shows | Confidence |
 |---|---|---|
