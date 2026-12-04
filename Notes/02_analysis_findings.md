@@ -55,6 +55,8 @@ Filter: `http.request or tls.handshake.type == 1` (server name added as a column
 | 2026-01-27 23:06:10 | `communicationfirewall-security[.]cc` | 104.21.9[.]36 (Cloudflare) | TLS 1.3 / TCP 443 | 28013, 28182 | Security-themed lure name on `.cc`; ~137 kB received | Suggested |
 | | | | | | | |
 
+**After 23:06:12** (filter `(http.request or tls.handshake.type == 1) and !ssdp and frame.number > 28182`, screenshot 25): only 7 TLS connections, all to Microsoft services (`login.microsoftonline.com`, `settings-win.data.microsoft.com`, `v10/v20.events.data.microsoft.com`, `fd.api.iris.microsoft.com`, `ecs.office.com`) between 23:10:11 and 23:14:25. No further suspicious destinations observed. Limitation: this method sees only server names in TLS Client Hellos and plain HTTP; names hidden by ECH, QUIC sessions or direct-IP connections would need the Conversations table (screenshot 22) to spot.
+
 ## 4. Data volumes (exfiltration question)
 
 **Statistics → Conversations → IPv4**
@@ -91,6 +93,7 @@ Screenshot 22 (display filter cleared). Start = first packet 23:04:03.909 + Rel 
 | 2026-01-27 23:06:06 | TLS connection to `holiday-forever[.]cc` (80.97.160[.]24), ~120 kB received | 27839; screenshots 22–23 | Established (traffic); Suggested (follow-on malware infrastructure) | Seconds after the C2 upload ends |
 | 2026-01-27 23:06:10 | TLS connections to `communicationfirewall-security[.]cc` (104.21.9[.]36), ~137 kB received | 28013, 28182; screenshots 22–24 | Established (traffic); Suggested (follow-on malware infrastructure) | Security-themed lure name; `.cc` |
 | 2026-01-27 23:06:12 – 23:06:15 | Burst of 20+ SAMR/LSARPC account lookups from 10.1.21.58 to DC 10.1.21.2 (LookupNames, lsa_LookupNames3, QueryUserInfo, LookupRids) | 28336–47219 | Established (traffic); Suggested (purpose: possible domain account reconnaissance by the malware, or normal Windows activity) | ~25 s after the second check-in; purpose cannot be determined from the network alone |
+| 2026-01-27 23:06:15 – 23:14:27 | No further suspicious destinations observed; only Microsoft background services from 23:10:11 | 50835–51165; screenshot 25 | Suggested (absence based on SNI/HTTP only) | Capture ends 23:14:27 |
 | | | | | |
 
 ## 6. What the evidence cannot show
