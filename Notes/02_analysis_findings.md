@@ -42,12 +42,14 @@
 | 5 | User's full name | Gabriel Wyatt | `frame contains 79:00:61:00:74:00:74:00` ("yatt" in UTF-16) → SAMR QueryUserInfo response from DC | 28574 | 2026-01-27 23:06:12 | Same response gives Account Name `gwyatt` (frame 28574), matching the Kerberos logon account (frame 214); LDAP not usable (encrypted, screenshot 16) | Established | 17, 18 |
 | 6 | Domain at 153.92.1[.]49 | `whitepepper[.]su` | `ip.addr == 153.92.1.49 and http.request` (Host header) | 24500 | 2026-01-27 23:05:39 | DNS: query frame 23721 / response frame 23723 (23:05:36) – `whitepepper[.]su` A → 153.92.1[.]49, answered by DC/DNS 10.1.21.2; repeated at 23:05:38 and 23:05:46 | Established | 13, 19 |
 
-## 3. External destinations after infection
+## 3. External destinations (suspicious ones)
 
 Filter: `http.request or tls.handshake.type == 1` (server name added as a column). Defang domains and IPs (`example[.]com`, `1.2.3[.]4`).
 
 | First seen (UTC) | Destination domain | IP | Protocol / port | Frame | What it suggests | Confidence |
 |---|---|---|---|---|---|---|
+| 2026-01-27 23:04:49 | `media.megafilehub4[.]lat` | 104.21.48[.]156 (Cloudflare) | TLS 1.3 / TCP 443 | 2408 | File-hosting-style name on a `.lat` domain; preceded by `www.google.com` (frame 2332, 23:04:49.09) and followed by Cloudflare helper hosts – possible visit to a download page. Followed by ~20,000 frames (2789→22754, 23:04:52–23:05:06) with no new TLS hello – possible large download, to be checked in Conversations | Suggested (SNI only; content encrypted) |
+| 2026-01-27 23:05:34 | `whooptm[.]cyou` | 62.72.32[.]156 | TLS 1.3 / TCP 443 | 23675 | `.cyou` domain contacted 2 s before first whitepepper DNS lookup – possible second malware server | Suggested (SNI only; content encrypted) |
 | 2026-01-27 23:05:39 | `whitepepper[.]su` | 153.92.1[.]49 | HTTP / TCP 80 | 24500 | Malware check-in (`GET /api/set_agent?id=...`); User-Agent imitates Chrome 144 on Windows 10 | Established (traffic); Suggested (that it is Lumma C2) |
 | | | | | | | |
 
@@ -68,6 +70,9 @@ Filter: `http.request or tls.handshake.type == 1` (server name added as a column
 | 2026-01-27 23:04:05 | MAC `00:21:5d:c8:0e:f2` announces itself as 10.1.21.58 (ARP) | 14, 16, 18 | Established | |
 | 2026-01-27 23:04:24 | User `gwyatt` authenticates to the domain `WIN11OFFICE` from `DESKTOP-ES9F3ML` (Kerberos AS-REQ to DC 10.1.21.2) | 214, 222, 224 | Established (account confirmed by SAMR, frame 28574) | Logon ~75 s before the first malware check-in; AS-REQ also names `DESKTOP-ES9F3ML<20>` |
 | 2026-01-27 23:04:24 | SAMR user lookup by the host during logon (LookupNames / QueryUserInfo) | 353, 358 | Established (traffic) | Routine at logon |
+| 2026-01-27 23:04:49 | Google visit, then TLS connection to `media.megafilehub4[.]lat` (104.21.48[.]156) and Cloudflare helper hosts | 2332, 2408–2789 | Suggested | Possible download page; content encrypted |
+| 2026-01-27 23:04:52 – 23:05:06 | ~20,000 frames with no new TLS hello – possible large transfer on an already-open connection | 2789–22754 | Suggested | To be checked in Statistics → Conversations |
+| 2026-01-27 23:05:34 | TLS connection to `whooptm[.]cyou` (62.72.32[.]156) | 23675 | Suggested | 2 s before first whitepepper lookup |
 | 2026-01-27 23:05:36 | First observed contact with the C2 domain: host resolves `whitepepper[.]su` → 153.92.1[.]49 via internal DNS 10.1.21.2 | 23721, 23723 | Established | 3 s before first check-in; HTTPS-record queries return only an SOA from ns1.reg[.]ru. This is the first *observed* contact, not necessarily when the infection began: capture starts 23:04:03, and contact ~70 s after logon is also consistent with malware already present and launched at logon. Infection time and vector: Unknown unless evidence is found in 23:04:24–23:05:36 |
 | 2026-01-27 23:05 | SOC alert fires: ET MALWARE Lumma Stealer Victim Fingerprinting Activity | Source scenario (screenshot 01–02) | Established (per source) | Alert time from scenario, not from the capture – check it against the matching frame |
 | 2026-01-27 23:05:39 | First check-in: `GET /api/set_agent` to `whitepepper[.]su` | 24500 | Established | Matches the alert time |
