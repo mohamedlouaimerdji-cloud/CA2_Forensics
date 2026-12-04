@@ -142,8 +142,14 @@ Screenshot 22 (display filter cleared). Start = first packet 23:04:03.909 + Rel 
 
 ## 7. Final integrity check
 
+Run with `hash_evidence.ps1` after Wireshark was closed without saving (14:49 UTC). Screenshot 29; custody log entries 7–9.
+
 | Time (UTC) | File | SHA-256 | Result | Custody log entry |
 |---|---|---|---|---|
-| | Working_Copy pcap | | | |
-| | Original_Evidence pcap | | | |
-| | Original_Evidence zip | | | |
+| 2026-12-04 14:50:25 | Working_Copy pcap | `F755444D0B6EAC847E07B73DEA0774084B232D8577F536547A12F39B959D7833` | MATCH with Original_Evidence pcap; identical to entries 4–5 | 7 |
+| 2026-12-04 14:50:25 | Original_Evidence pcap | `F755444D0B6EAC847E07B73DEA0774084B232D8577F536547A12F39B959D7833` | Unchanged since entry 4 | 8 |
+| 2026-12-04 14:50:28 | Original_Evidence zip | `754B777A5CABE079B86B93663AD9D71E1767174D7CE513F19BC7710F8B0AA573` | Unchanged since entries 1 and 6 | 9 |
+
+Mid-analysis, Wireshark's own Capture File Properties also computed SHA-256 `f755444d...959d7833` for the working copy (screenshot 20) – a second, independent tool agreeing with PowerShell.
+
+**Conclusion:** the evidence was not altered by the analysis.
