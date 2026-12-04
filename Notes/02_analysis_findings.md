@@ -76,7 +76,7 @@ Filter `ip.addr == 153.92.1.49`, Statistics → Conversations → TCP (limit to 
 
 | Start (UTC) | Client port → server port | Host → C2 | C2 → host | Duration | Note |
 |---|---|---|---|---|---|
-| 23:05:36 | 56198 → 443 | 4 kB | 38 kB | 8.1 s | First connection to the C2 |
+| 23:05:36 | 56198 → 443 | 4 kB | 38 kB | 8.1 s | First connection to the C2 – TLS Client Hello frame 23728 (23:05:36.43), `SNI=whitepepper.su`, 3 s before the plain-HTTP GET |
 | 23:05:39 | 54492 → 80 | 10 kB | 4 kB | 4.1 s | Plain-HTTP fingerprint exchange (frames 24500–24601) |
 | 23:05:44 | 63273 → 443 | **264 kB** | 12 kB | 1.8 s | Upload |
 | 23:05:46 | 49295 → 80 | 10 kB | 4 kB | 4.1 s | Second plain-HTTP check-in (frames 25270–25286) |
@@ -84,6 +84,8 @@ Filter `ip.addr == 153.92.1.49`, Statistics → Conversations → TCP (limit to 
 | 23:05:56 – 23:06:05 | 61827–61836 → 443 (10 connections) | ~2–3 kB each | ~3 kB each | ~0.7–0.9 s each | Regular short exchanges – beacon-like |
 | 23:06:02 | 61834 → 443 | **~1 MB** | 43 kB | 2.8 s | Largest upload |
 | (others) | various → 80 / 443 | ≤ 2 kB | ≤ 1 kB | < 4 s | Short / failed connections |
+
+**Server name on the TLS connections:** filter `ip.addr == 153.92.1.49 and tls.handshake.type == 1` (screenshot 27) shows 16 Client Hellos from 23:05:36.43 (frame 23728) to 23:06:05.94 (frame 27817), every one with `SNI=whitepepper.su`. The encrypted uploads therefore went to the C2 domain itself (Established).
 
 **Reading:** ~1.7 MB was uploaded to the C2 over TLS between 23:05:44 and 23:06:05 (Established – volume). This follows the C2's plain-HTTP reply at 23:05:40 referring to a zip archive named after an IP address, which **suggests** the stealer then uploaded its stolen-data archive in encrypted chunks (Suggested). The content of the uploads cannot be seen (Unknown) – the capture cannot show which credentials, cookies or files were taken.
 
@@ -116,10 +118,11 @@ Screenshot 22 (display filter cleared). Start = first packet 23:04:03.909 + Rel 
 | 2026-01-27 23:05:34 | TLS connection to `whooptm[.]cyou` (62.72.32[.]156) | 23675 | Suggested | 2 s before first whitepepper lookup |
 | 2026-01-27 23:05:36 | First observed contact with the C2 domain: host resolves `whitepepper[.]su` → 153.92.1[.]49 via internal DNS 10.1.21.2 | 23721, 23723 | Established | 3 s before first check-in; HTTPS-record queries return only an SOA from ns1.reg[.]ru. This is the first *observed* contact, not necessarily when the infection began: capture starts 23:04:03, and contact ~70 s after logon is also consistent with malware already present and launched at logon. Infection time and vector: Unknown unless evidence is found in 23:04:24–23:05:36 |
 | 2026-01-27 23:05 | SOC alert fires: ET MALWARE Lumma Stealer Victim Fingerprinting Activity | Source scenario (screenshot 01–02) | Established (per source) | Alert time from scenario, not from the capture – check it against the matching frame |
-| 2026-01-27 23:05:39 | First check-in: `GET /api/set_agent` to `whitepepper[.]su` | 24500 | Established | Matches the alert time |
+| 2026-01-27 23:05:36.43 | First TLS connection to `whitepepper[.]su` (Client Hello, SNI) | 23728 | Established | Earliest observed connection to the C2; encrypted |
+| 2026-01-27 23:05:39 | First plain-HTTP check-in: `GET /api/set_agent` to `whitepepper[.]su` | 24500 | Established | Matches the alert time; this is the traffic the IDS signature could read |
 | 2026-01-27 23:05:40 | First `POST` (`&act=log`, 8,023 bytes): browser/device fingerprint sent to C2; C2 replies `cant open archive 172.56.88.98-...zip` | 24601 | Established (content); Suggested (archive reference = stealer log archive) | Fingerprint only – no credentials in this POST (HTTP stream text in Notes/streams) |
 | 2026-01-27 23:05:47 | Second check-in: `GET` then `POST` to the same URL | 25270, 25286 | Established | Repeats the pattern ~8 s later |
-| 2026-01-27 23:05:44 – 23:06:05 | ~1.7 MB uploaded from host to C2 153.92.1[.]49 over TLS (TCP 443) in three main transfers: 264 kB (23:05:44), 405 kB (23:05:54), ~1 MB (23:06:02); plus 10 short beacon-like TLS connections 23:05:56–23:06:05 | Conversations TCP (screenshot 26) | Established (volume); Suggested (stolen-data archive); Unknown (content) | Follows the C2 reply referring to a zip archive (23:05:40) |
+| 2026-01-27 23:05:44 – 23:06:05 | ~1.7 MB uploaded from host to C2 153.92.1[.]49 over TLS (TCP 443) in three main transfers: 264 kB (23:05:44), 405 kB (23:05:54), ~1 MB (23:06:02); plus 10 short beacon-like TLS connections 23:05:56–23:06:05 | Conversations TCP (screenshot 26); SNI (screenshot 27) | Established (volume, to `whitepepper[.]su`); Suggested (stolen-data archive); Unknown (content) | Follows the C2 reply referring to a zip archive (23:05:40) |
 | 2026-01-27 23:06:06 | TLS connection to `holiday-forever[.]cc` (80.97.160[.]24), ~120 kB received | 27839; screenshots 22–23 | Established (traffic); Suggested (follow-on malware infrastructure) | Seconds after the C2 upload ends |
 | 2026-01-27 23:06:10 | TLS connections to `communicationfirewall-security[.]cc` (104.21.9[.]36), ~137 kB received | 28013, 28182; screenshots 22–24 | Established (traffic); Suggested (follow-on malware infrastructure) | Security-themed lure name; `.cc` |
 | 2026-01-27 23:06:12 – 23:06:15 | Burst of 20+ SAMR/LSARPC account lookups from 10.1.21.58 to DC 10.1.21.2 (LookupNames, lsa_LookupNames3, QueryUserInfo, LookupRids) | 28336–47219 | Established (traffic); Suggested (purpose: possible domain account reconnaissance by the malware, or normal Windows activity) | ~25 s after the second check-in; purpose cannot be determined from the network alone |
