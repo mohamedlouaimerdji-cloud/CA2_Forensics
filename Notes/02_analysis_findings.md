@@ -51,6 +51,8 @@ Filter: `http.request or tls.handshake.type == 1` (server name added as a column
 | 2026-01-27 23:04:49 | `media.megafilehub4[.]lat` | 104.21.48[.]156 (Cloudflare) | TLS 1.3 / TCP 443 | 2408 | File-hosting-style name on a `.lat` domain; preceded by `www.google.com` (frame 2332, 23:04:49.09) and followed by Cloudflare helper hosts – possible visit to a download page. Followed by ~20,000 frames (2789→22754, 23:04:52–23:05:06) with no new TLS hello – possible large download, to be checked in Conversations | Suggested (SNI only; content encrypted) |
 | 2026-01-27 23:05:34 | `whooptm[.]cyou` | 62.72.32[.]156 | TLS 1.3 / TCP 443 | 23675 | `.cyou` domain contacted 2 s before first whitepepper DNS lookup – possible second malware server | Suggested (SNI only; content encrypted) |
 | 2026-01-27 23:05:39 | `whitepepper[.]su` | 153.92.1[.]49 | HTTP / TCP 80 | 24500 | Malware check-in (`GET /api/set_agent?id=...`); User-Agent imitates Chrome 144 on Windows 10 | Established (traffic); Suggested (that it is Lumma C2) |
+| 2026-01-27 23:06:06 | `holiday-forever[.]cc` | 80.97.160[.]24 | TLS 1.3 / TCP 443 | 27839 | Odd `.cc` name contacted seconds after the C2 upload; ~120 kB received | Suggested |
+| 2026-01-27 23:06:10 | `communicationfirewall-security[.]cc` | 104.21.9[.]36 (Cloudflare) | TLS 1.3 / TCP 443 | 28013, 28182 | Security-themed lure name on `.cc`; ~137 kB received | Suggested |
 | | | | | | | |
 
 ## 4. Data volumes (exfiltration question)
@@ -64,8 +66,8 @@ Screenshot 22 (display filter cleared). Start = first packet 23:04:03.909 + Rel 
 | 104.21.46[.]67 (Cloudflare; SNI `cloudflare-ech.com` – real host hidden by Encrypted Client Hello) | 630 kB | **16 MB** | 23:04:52 | 22.4 s | Largest transfer in the capture: a ~16 MB download, seconds after `media.megafilehub4[.]lat`. Download: Established. That it was the malware: Suggested |
 | 153.92.1[.]49 (`whitepepper[.]su`, C2) | **2 MB** | 150 kB | 23:05:36 | 30.2 s | Host sent ~13× more than it received to the C2 server: Established. That it is stolen data: Suggested (HTTP, so content may be inspectable) |
 | 104.21.48[.]156 (`media.megafilehub4[.]lat`) | 167 kB | 50 kB | 23:04:49 | 24.8 s | Download-page visit |
-| 80.97.160[.]24 | 6 kB | 120 kB | 23:06:06 | 3.7 s | Starts right after the C2 upload ends – to be identified |
-| 104.21.9[.]36 | 18 kB | 137 kB | 23:06:10 | 5.5 s | Starts right after the C2 upload ends – to be identified |
+| 80.97.160[.]24 (`holiday-forever[.]cc`) | 6 kB | 120 kB | 23:06:06 | 3.7 s | Starts right after the C2 upload ends; SNI from frame 27839 (screenshot 23) |
+| 104.21.9[.]36 (`communicationfirewall-security[.]cc`, Cloudflare) | 18 kB | 137 kB | 23:06:10 | 5.5 s | Starts right after the C2 upload ends; SNI from frames 28013, 28182 (screenshot 23) |
 | 10.1.21[.]2 (internal DC) | 3 MB | 2 MB | 23:04:05 | whole capture | Internal traffic – not exfiltration |
 
 ## 5. Timeline
@@ -86,7 +88,8 @@ Screenshot 22 (display filter cleared). Start = first packet 23:04:03.909 + Rel 
 | 2026-01-27 23:05:40 | First `POST` to the same URL – data sent to the server | 24601 | Established (sent); Suggested (contents = host fingerprint) | 1,197-byte frame; contents not yet examined |
 | 2026-01-27 23:05:47 | Second check-in: `GET` then `POST` to the same URL | 25270, 25286 | Established | Repeats the pattern ~8 s later |
 | 2026-01-27 23:05:36 – 23:06:06 | ~2 MB sent from host to C2 153.92.1[.]49, ~150 kB received | Conversations (screenshot 22) | Established (volume); Suggested (stolen data) | Upload-heavy pattern to the C2 server |
-| 2026-01-27 23:06:06 / 23:06:10 | New connections to 80.97.160[.]24 and 104.21.9[.]36 (~120–137 kB received each) | Conversations (screenshot 22) | Unknown (purpose) | To be identified |
+| 2026-01-27 23:06:06 | TLS connection to `holiday-forever[.]cc` (80.97.160[.]24), ~120 kB received | 27839; screenshots 22–23 | Established (traffic); Suggested (follow-on malware infrastructure) | Seconds after the C2 upload ends |
+| 2026-01-27 23:06:10 | TLS connections to `communicationfirewall-security[.]cc` (104.21.9[.]36), ~137 kB received | 28013, 28182; screenshots 22–23 | Established (traffic); Suggested (follow-on malware infrastructure) | Security-themed lure name; `.cc` |
 | 2026-01-27 23:06:12 – 23:06:15 | Burst of 20+ SAMR/LSARPC account lookups from 10.1.21.58 to DC 10.1.21.2 (LookupNames, lsa_LookupNames3, QueryUserInfo, LookupRids) | 28336–47219 | Established (traffic); Suggested (purpose: possible domain account reconnaissance by the malware, or normal Windows activity) | ~25 s after the second check-in; purpose cannot be determined from the network alone |
 | | | | | |
 
