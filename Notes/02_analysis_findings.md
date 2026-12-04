@@ -57,9 +57,16 @@ Filter: `http.request or tls.handshake.type == 1` (server name added as a column
 
 **Statistics → Conversations → IPv4**
 
+Screenshot 22 (display filter cleared). Start = first packet 23:04:03.909 + Rel Start.
+
 | External IP | Bytes client → server | Bytes server → client | Start (UTC) | Duration | Note |
 |---|---|---|---|---|---|
-| | | | | | |
+| 104.21.46[.]67 (Cloudflare; SNI `cloudflare-ech.com` – real host hidden by Encrypted Client Hello) | 630 kB | **16 MB** | 23:04:52 | 22.4 s | Largest transfer in the capture: a ~16 MB download, seconds after `media.megafilehub4[.]lat`. Download: Established. That it was the malware: Suggested |
+| 153.92.1[.]49 (`whitepepper[.]su`, C2) | **2 MB** | 150 kB | 23:05:36 | 30.2 s | Host sent ~13× more than it received to the C2 server: Established. That it is stolen data: Suggested (HTTP, so content may be inspectable) |
+| 104.21.48[.]156 (`media.megafilehub4[.]lat`) | 167 kB | 50 kB | 23:04:49 | 24.8 s | Download-page visit |
+| 80.97.160[.]24 | 6 kB | 120 kB | 23:06:06 | 3.7 s | Starts right after the C2 upload ends – to be identified |
+| 104.21.9[.]36 | 18 kB | 137 kB | 23:06:10 | 5.5 s | Starts right after the C2 upload ends – to be identified |
+| 10.1.21[.]2 (internal DC) | 3 MB | 2 MB | 23:04:05 | whole capture | Internal traffic – not exfiltration |
 
 ## 5. Timeline
 
@@ -71,13 +78,15 @@ Filter: `http.request or tls.handshake.type == 1` (server name added as a column
 | 2026-01-27 23:04:24 | User `gwyatt` authenticates to the domain `WIN11OFFICE` from `DESKTOP-ES9F3ML` (Kerberos AS-REQ to DC 10.1.21.2) | 214, 222, 224 | Established (account confirmed by SAMR, frame 28574) | Logon ~75 s before the first malware check-in; AS-REQ also names `DESKTOP-ES9F3ML<20>` |
 | 2026-01-27 23:04:24 | SAMR user lookup by the host during logon (LookupNames / QueryUserInfo) | 353, 358 | Established (traffic) | Routine at logon |
 | 2026-01-27 23:04:49 | Google visit, then TLS connection to `media.megafilehub4[.]lat` (104.21.48[.]156) and Cloudflare helper hosts | 2332, 2408–2789 | Suggested | Possible download page; content encrypted |
-| 2026-01-27 23:04:52 – 23:05:06 | ~20,000 frames with no new TLS hello – possible large transfer on an already-open connection | 2789–22754 | Suggested | To be checked in Statistics → Conversations |
+| 2026-01-27 23:04:52 – 23:05:14 | ~16 MB downloaded from 104.21.46[.]67 (Cloudflare, SNI `cloudflare-ech.com`; real host hidden by ECH) | 2789–22754; Conversations (screenshot 22) | Established (download); Suggested (that it delivered the malware) | Seconds after the `media.megafilehub4[.]lat` visit |
 | 2026-01-27 23:05:34 | TLS connection to `whooptm[.]cyou` (62.72.32[.]156) | 23675 | Suggested | 2 s before first whitepepper lookup |
 | 2026-01-27 23:05:36 | First observed contact with the C2 domain: host resolves `whitepepper[.]su` → 153.92.1[.]49 via internal DNS 10.1.21.2 | 23721, 23723 | Established | 3 s before first check-in; HTTPS-record queries return only an SOA from ns1.reg[.]ru. This is the first *observed* contact, not necessarily when the infection began: capture starts 23:04:03, and contact ~70 s after logon is also consistent with malware already present and launched at logon. Infection time and vector: Unknown unless evidence is found in 23:04:24–23:05:36 |
 | 2026-01-27 23:05 | SOC alert fires: ET MALWARE Lumma Stealer Victim Fingerprinting Activity | Source scenario (screenshot 01–02) | Established (per source) | Alert time from scenario, not from the capture – check it against the matching frame |
 | 2026-01-27 23:05:39 | First check-in: `GET /api/set_agent` to `whitepepper[.]su` | 24500 | Established | Matches the alert time |
 | 2026-01-27 23:05:40 | First `POST` to the same URL – data sent to the server | 24601 | Established (sent); Suggested (contents = host fingerprint) | 1,197-byte frame; contents not yet examined |
 | 2026-01-27 23:05:47 | Second check-in: `GET` then `POST` to the same URL | 25270, 25286 | Established | Repeats the pattern ~8 s later |
+| 2026-01-27 23:05:36 – 23:06:06 | ~2 MB sent from host to C2 153.92.1[.]49, ~150 kB received | Conversations (screenshot 22) | Established (volume); Suggested (stolen data) | Upload-heavy pattern to the C2 server |
+| 2026-01-27 23:06:06 / 23:06:10 | New connections to 80.97.160[.]24 and 104.21.9[.]36 (~120–137 kB received each) | Conversations (screenshot 22) | Unknown (purpose) | To be identified |
 | 2026-01-27 23:06:12 – 23:06:15 | Burst of 20+ SAMR/LSARPC account lookups from 10.1.21.58 to DC 10.1.21.2 (LookupNames, lsa_LookupNames3, QueryUserInfo, LookupRids) | 28336–47219 | Established (traffic); Suggested (purpose: possible domain account reconnaissance by the malware, or normal Windows activity) | ~25 s after the second check-in; purpose cannot be determined from the network alone |
 | | | | | |
 
@@ -86,6 +95,7 @@ Filter: `http.request or tls.handshake.type == 1` (server name added as a column
 | Gap | Why | What would have answered it |
 |---|---|---|
 | Content of TLS sessions | Encrypted | TLS keys from memory / endpoint logs |
+| Real destination of the 16 MB download | Encrypted Client Hello (ECH) hides the true server name behind `cloudflare-ech.com` | Browser history / downloaded file on a disk image; memory image; proxy logs |
 | LDAP directory queries/results between 10.1.21.58 and DC 10.1.21.2 (e.g. user's full name) | LDAP is protected by SASL GSS-API privacy, Kerberos ticket encrypted with AES256-CTS-HMAC-SHA1-96 (frame 22986); no readable searchResEntry (screenshot 16) | DC directory/audit logs, or a memory image of the host |
 | Which process made the connections | Pcap has no host-side data | Memory image, EDR / Sysmon logs |
 | What was stolen from the host | Only network traffic captured | Disk image (browser profiles, staging files) |
