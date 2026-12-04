@@ -68,7 +68,24 @@ Follow → HTTP Stream on frame 24601; full text in `Notes/streams/http_stream_w
 | POST `...&act=log` (frame 24601, `Content-Length: 8023`) | Fingerprint values: Win32 / Chrome 144 / en-US, 12 CPU threads, AMD Radeon R9 200 Series GPU, 1920×1080 screen, PDF-viewer plugins, timestamp `2026-01-27T23:05:40.634Z` (matches frame time). **No credentials, cookies or files in this POST** | Established |
 | Server reply to the POST | `cant open archive 172.56.88.98-038485b1855ec7a1ba5bbda042ad17a1.zip` – C2 refers to a zip archive named after an IP address (likely the site's public IP) | Established (text); Suggested (that the C2 expected a stolen-data archive and could not open it at that moment) |
 | Interpretation | Matches the alert name "Victim Fingerprinting". Fingerprint data linked to an identifiable user/device may be personal data (online identifiers) | Suggested |
-| Open question | Conversations show ~2 MB host → 153.92.1[.]49, but this stream uploads only ~8 KB. The remaining ~2 MB is in another connection to the C2 – to be identified | Unknown |
+| Where the rest of the upload went | See "TCP connections to the C2" below – the bulk upload is on TCP 443 (encrypted) | – |
+
+### TCP connections to the C2 (153.92.1[.]49)
+
+Filter `ip.addr == 153.92.1.49`, Statistics → Conversations → TCP (limit to display filter), screenshot 26. 24 TCP connections in total. Start = 23:04:03.909 + Rel Start.
+
+| Start (UTC) | Client port → server port | Host → C2 | C2 → host | Duration | Note |
+|---|---|---|---|---|---|
+| 23:05:36 | 56198 → 443 | 4 kB | 38 kB | 8.1 s | First connection to the C2 |
+| 23:05:39 | 54492 → 80 | 10 kB | 4 kB | 4.1 s | Plain-HTTP fingerprint exchange (frames 24500–24601) |
+| 23:05:44 | 63273 → 443 | **264 kB** | 12 kB | 1.8 s | Upload |
+| 23:05:46 | 49295 → 80 | 10 kB | 4 kB | 4.1 s | Second plain-HTTP check-in (frames 25270–25286) |
+| 23:05:54 | 61826 → 443 | **405 kB** | 14 kB | 2.2 s | Upload |
+| 23:05:56 – 23:06:05 | 61827–61836 → 443 (10 connections) | ~2–3 kB each | ~3 kB each | ~0.7–0.9 s each | Regular short exchanges – beacon-like |
+| 23:06:02 | 61834 → 443 | **~1 MB** | 43 kB | 2.8 s | Largest upload |
+| (others) | various → 80 / 443 | ≤ 2 kB | ≤ 1 kB | < 4 s | Short / failed connections |
+
+**Reading:** ~1.7 MB was uploaded to the C2 over TLS between 23:05:44 and 23:06:05 (Established – volume). This follows the C2's plain-HTTP reply at 23:05:40 referring to a zip archive named after an IP address, which **suggests** the stealer then uploaded its stolen-data archive in encrypted chunks (Suggested). The content of the uploads cannot be seen (Unknown) – the capture cannot show which credentials, cookies or files were taken.
 
 ## 4. Data volumes (exfiltration question)
 
@@ -102,7 +119,7 @@ Screenshot 22 (display filter cleared). Start = first packet 23:04:03.909 + Rel 
 | 2026-01-27 23:05:39 | First check-in: `GET /api/set_agent` to `whitepepper[.]su` | 24500 | Established | Matches the alert time |
 | 2026-01-27 23:05:40 | First `POST` (`&act=log`, 8,023 bytes): browser/device fingerprint sent to C2; C2 replies `cant open archive 172.56.88.98-...zip` | 24601 | Established (content); Suggested (archive reference = stealer log archive) | Fingerprint only – no credentials in this POST (HTTP stream text in Notes/streams) |
 | 2026-01-27 23:05:47 | Second check-in: `GET` then `POST` to the same URL | 25270, 25286 | Established | Repeats the pattern ~8 s later |
-| 2026-01-27 23:05:36 – 23:06:06 | ~2 MB sent from host to C2 153.92.1[.]49, ~150 kB received | Conversations (screenshot 22) | Established (volume); Suggested (stolen data) | Upload-heavy pattern to the C2 server |
+| 2026-01-27 23:05:44 – 23:06:05 | ~1.7 MB uploaded from host to C2 153.92.1[.]49 over TLS (TCP 443) in three main transfers: 264 kB (23:05:44), 405 kB (23:05:54), ~1 MB (23:06:02); plus 10 short beacon-like TLS connections 23:05:56–23:06:05 | Conversations TCP (screenshot 26) | Established (volume); Suggested (stolen-data archive); Unknown (content) | Follows the C2 reply referring to a zip archive (23:05:40) |
 | 2026-01-27 23:06:06 | TLS connection to `holiday-forever[.]cc` (80.97.160[.]24), ~120 kB received | 27839; screenshots 22–23 | Established (traffic); Suggested (follow-on malware infrastructure) | Seconds after the C2 upload ends |
 | 2026-01-27 23:06:10 | TLS connections to `communicationfirewall-security[.]cc` (104.21.9[.]36), ~137 kB received | 28013, 28182; screenshots 22–24 | Established (traffic); Suggested (follow-on malware infrastructure) | Security-themed lure name; `.cc` |
 | 2026-01-27 23:06:12 – 23:06:15 | Burst of 20+ SAMR/LSARPC account lookups from 10.1.21.58 to DC 10.1.21.2 (LookupNames, lsa_LookupNames3, QueryUserInfo, LookupRids) | 28336–47219 | Established (traffic); Suggested (purpose: possible domain account reconnaissance by the malware, or normal Windows activity) | ~25 s after the second check-in; purpose cannot be determined from the network alone |
@@ -113,7 +130,7 @@ Screenshot 22 (display filter cleared). Start = first packet 23:04:03.909 + Rel 
 
 | Gap | Why | What would have answered it |
 |---|---|---|
-| Content of TLS sessions | Encrypted | TLS keys from memory / endpoint logs |
+| Content of TLS sessions, including the ~1.7 MB uploaded to the C2 on TCP 443 | Encrypted | TLS session keys from host memory; the staged archive on a disk image; endpoint logs |
 | Real destination of the 16 MB download | Encrypted Client Hello (ECH) hides the true server name behind `cloudflare-ech.com` | Browser history / downloaded file on a disk image; memory image; proxy logs |
 | LDAP directory queries/results between 10.1.21.58 and DC 10.1.21.2 (e.g. user's full name) | LDAP is protected by SASL GSS-API privacy, Kerberos ticket encrypted with AES256-CTS-HMAC-SHA1-96 (frame 22986); no readable searchResEntry (screenshot 16) | DC directory/audit logs, or a memory image of the host |
 | Which process made the connections | Pcap has no host-side data | Memory image, EDR / Sysmon logs |
