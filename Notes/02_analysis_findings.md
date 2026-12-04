@@ -57,6 +57,19 @@ Filter: `http.request or tls.handshake.type == 1` (server name added as a column
 
 **After 23:06:12** (filter `(http.request or tls.handshake.type == 1) and !ssdp and frame.number > 28182`, screenshot 25): only 7 TLS connections, all to Microsoft services (`login.microsoftonline.com`, `settings-win.data.microsoft.com`, `v10/v20.events.data.microsoft.com`, `fd.api.iris.microsoft.com`, `ecs.office.com`) between 23:10:11 and 23:14:25. No further suspicious destinations observed. Limitation: this method sees only server names in TLS Client Hellos and plain HTTP; names hidden by ECH, QUIC sessions or direct-IP connections would need the Conversations table (screenshot 22) to spot.
 
+### Content of the first C2 exchange (plain HTTP)
+
+Follow → HTTP Stream on frame 24601; full text in `Notes/streams/http_stream_whitepepper_frames24500-24601.txt`.
+
+| Item | What the stream shows | Confidence |
+|---|---|---|
+| GET `/api/set_agent?id=3BF67EC0...&token=842e2802...` (frame 24500) | Browser-style request (`Accept: text/html`, `Upgrade-Insecure-Requests: 1`, Chrome 144 User-Agent) | Established |
+| Server response (nginx/1.29.1, 23:05:39 GMT) | HTML page titled "test" containing JavaScript that collects a device/browser fingerprint (platform, User-Agent, language, WebGL GPU, canvas fingerprint, network, screen, CPU threads, fonts, WebRTC, audio, plugins), POSTs it back with `&act=log`, then redirects to `about:blank` | Established |
+| POST `...&act=log` (frame 24601, `Content-Length: 8023`) | Fingerprint values: Win32 / Chrome 144 / en-US, 12 CPU threads, AMD Radeon R9 200 Series GPU, 1920×1080 screen, PDF-viewer plugins, timestamp `2026-01-27T23:05:40.634Z` (matches frame time). **No credentials, cookies or files in this POST** | Established |
+| Server reply to the POST | `cant open archive 172.56.88.98-038485b1855ec7a1ba5bbda042ad17a1.zip` – C2 refers to a zip archive named after an IP address (likely the site's public IP) | Established (text); Suggested (that the C2 expected a stolen-data archive and could not open it at that moment) |
+| Interpretation | Matches the alert name "Victim Fingerprinting". Fingerprint data linked to an identifiable user/device may be personal data (online identifiers) | Suggested |
+| Open question | Conversations show ~2 MB host → 153.92.1[.]49, but this stream uploads only ~8 KB. The remaining ~2 MB is in another connection to the C2 – to be identified | Unknown |
+
 ## 4. Data volumes (exfiltration question)
 
 **Statistics → Conversations → IPv4**
@@ -87,7 +100,7 @@ Screenshot 22 (display filter cleared). Start = first packet 23:04:03.909 + Rel 
 | 2026-01-27 23:05:36 | First observed contact with the C2 domain: host resolves `whitepepper[.]su` → 153.92.1[.]49 via internal DNS 10.1.21.2 | 23721, 23723 | Established | 3 s before first check-in; HTTPS-record queries return only an SOA from ns1.reg[.]ru. This is the first *observed* contact, not necessarily when the infection began: capture starts 23:04:03, and contact ~70 s after logon is also consistent with malware already present and launched at logon. Infection time and vector: Unknown unless evidence is found in 23:04:24–23:05:36 |
 | 2026-01-27 23:05 | SOC alert fires: ET MALWARE Lumma Stealer Victim Fingerprinting Activity | Source scenario (screenshot 01–02) | Established (per source) | Alert time from scenario, not from the capture – check it against the matching frame |
 | 2026-01-27 23:05:39 | First check-in: `GET /api/set_agent` to `whitepepper[.]su` | 24500 | Established | Matches the alert time |
-| 2026-01-27 23:05:40 | First `POST` to the same URL – data sent to the server | 24601 | Established (sent); Suggested (contents = host fingerprint) | 1,197-byte frame; contents not yet examined |
+| 2026-01-27 23:05:40 | First `POST` (`&act=log`, 8,023 bytes): browser/device fingerprint sent to C2; C2 replies `cant open archive 172.56.88.98-...zip` | 24601 | Established (content); Suggested (archive reference = stealer log archive) | Fingerprint only – no credentials in this POST (HTTP stream text in Notes/streams) |
 | 2026-01-27 23:05:47 | Second check-in: `GET` then `POST` to the same URL | 25270, 25286 | Established | Repeats the pattern ~8 s later |
 | 2026-01-27 23:05:36 – 23:06:06 | ~2 MB sent from host to C2 153.92.1[.]49, ~150 kB received | Conversations (screenshot 22) | Established (volume); Suggested (stolen data) | Upload-heavy pattern to the C2 server |
 | 2026-01-27 23:06:06 | TLS connection to `holiday-forever[.]cc` (80.97.160[.]24), ~120 kB received | 27839; screenshots 22–23 | Established (traffic); Suggested (follow-on malware infrastructure) | Seconds after the C2 upload ends |
