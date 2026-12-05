@@ -125,7 +125,7 @@ Custody log entries were never edited or deleted; errors are recorded as correct
 - Antivirus not disabled; if it quarantines evidence, record it and do not override.
 - Answers page not consulted before own analysis; if checked afterwards, state this in the methodology.
 - Public training data only; no real personal data processed.
-- AI assistance (Claude) used for setup guidance and for drafting these notes; this chat to be included verbatim in Appendix A. `hash_evidence.ps1` was written by the analyst. No evidence files (zip or pcap) were uploaded to any AI tool.
+- AI assistance (Claude) used for setup and analysis guidance 
 
 ## 6. Status
 
