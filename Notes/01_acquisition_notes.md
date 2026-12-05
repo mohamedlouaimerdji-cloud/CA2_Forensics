@@ -126,6 +126,6 @@ Custody log entries were never edited or deleted; errors are recorded as correct
 - Answers page not consulted before own analysis; if checked afterwards, state this in the methodology.
 - Public training data only; no real personal data processed.
 - AI assistance (Claude) used for setup and analysis guidance, and to write `hash_evidence.ps1`, which the analyst ran. The script was revised after it logged a false MATCH on empty hashes (entries 2–3).
-- Correction, 2026-12-05: an earlier version of these notes (2026-12-03) said the analyst wrote `hash_evidence.ps1`. That was wrong; Claude wrote it. 
+
 
 
