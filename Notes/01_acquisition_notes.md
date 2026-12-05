@@ -5,7 +5,7 @@
 | **Case** | Lumma Stealer traffic analysis (CA2, Incident Analysis & Response) |
 | **Analyst**| Mohamed Louai Merdji / 2026197
 | **Times** | UTC unless stated. Local time zone at acquisition: Europe/Paris (UTC+01:00) |
-| **Compiled** | 2026-12-02, from the custody log, file metadata and screenshots 01–10 |
+
 
 
 "TUF-DASH-F15" in `custody_log.csv` is the Windows account/host name of the analyst's laptop, recorded automatically by `hash_evidence.ps1`. Every action in the log was carried out by the analyst named above.
