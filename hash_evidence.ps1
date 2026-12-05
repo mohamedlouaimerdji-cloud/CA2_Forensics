@@ -1,4 +1,5 @@
-
+# hash_evidence.ps1 - written by an AI assistant (Claude) for the analyst; declared in the CA2 report, Appendix A.
+# Hashes a file (SHA-256 + MD5), optionally compares it with another file, and appends a row to custody_log.csv.
 param(
     [Parameter(Mandatory = $true)][string]$File,
     [Parameter(Mandatory = $true)][string]$Action,

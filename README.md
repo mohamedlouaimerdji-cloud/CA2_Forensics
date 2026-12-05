@@ -50,7 +50,7 @@ To verify: download the zip from the source and compare its SHA-256 with the val
 | Path | Contents |
 |---|---|
 | `custody_log.csv` | Chain-of-custody log |
-| `hash_evidence.ps1` | Hashing script (written by the analyst): appends a row to the custody log and can compare two files |
+| `hash_evidence.ps1` | Hashing script, written by an AI assistant (Claude) and run by the analyst; revised after it logged a false MATCH on empty hashes (custody log entries 2–3). Appends a row to the custody log and can compare two files |
 | `Notes/01_acquisition_notes.md` | Source, acquisition steps, tools, folder layout and safety precautions |
 | `Notes/02_analysis_findings.md` | Analysis record: the six questions, destinations, data volumes, timeline, limits of the evidence, final integrity check |
 | `Notes/streams/` | Text transcript of the plain-HTTP C2 exchange (contains attacker JavaScript – **do not open as HTML**) |
@@ -82,6 +82,6 @@ If PowerShell blocks the script, run `Set-ExecutionPolicy -Scope Process -Execut
 - Public training dataset; hosts and users belong to a lab environment, not real data subjects.
 - Antivirus stayed enabled; nothing was exported from the capture or executed.
 - The publisher's answers page was not read before the analysis.
-- The zip and pcap were never uploaded to an AI tool. An AI assistant (Claude) was used for analysis guidance
+- The zip and pcap were never uploaded to an AI tool. An AI assistant (Claude) was used for analysis guidance, and it wrote `hash_evidence.ps1`. Full declaration in the report's Appendix A.
 
 All times are UTC.
