@@ -78,6 +78,26 @@ Source zip found missing from `Original_Evidence`; restored and re-hashed. SHA-2
 - **Restored from:** Windows Recycle Bin.
 - Restored copy is bit-for-bit identical to the original (same SHA-256), so evidence integrity was not affected.
 
+### Entry 7 – 2026-12-04 14:50:25 – Post-analysis check of working copy
+
+Working copy re-hashed after Wireshark was closed without saving (14:49 UTC) and compared with the original pcap. SHA-256 `F755444D0B6EAC847E07B73DEA0774084B232D8577F536547A12F39B959D7833` → **MATCH**. *(screenshot 29)*
+
+### Entry 8 – 2026-12-04 14:50:25 – Post-analysis check of original pcap
+
+Original pcap re-hashed: SHA-256 identical to entries 4 and 5 (unchanged). *(screenshot 29)*
+
+### Entry 9 – 2026-12-04 14:50:28 – Post-analysis check of original zip
+
+Original zip re-hashed: SHA-256 `754B777A5CABE079B86B93663AD9D71E1767174D7CE513F19BC7710F8B0AA573`, identical to entries 1 and 6 (unchanged). *(screenshot 29)*
+
+### After entry 9 – evening session, 4 December (no log entry)
+
+The working copy was reopened in Wireshark on the evening of 2026-12-04 (about 21:15–21:30 UTC) for two DNS checks (screenshots 30–31). It was opened read-only and closed without saving, but **no hash check was run after that session**. This is a recorded gap in the chain of custody.
+
+### Second-tool check (mid-analysis)
+
+Wireshark's Capture File Properties (2026-12-03, screenshot 20) computed SHA-256 `f755444d…959d7833` for the working copy, matching PowerShell – an independent second tool.
+
 Custody log entries were never edited or deleted; errors are recorded as corrections.
 
 ## 3. Tools and environment
@@ -109,18 +129,8 @@ Custody log entries were never edited or deleted; errors are recorded as correct
 - Public training data only; no real personal data processed.
 - AI assistance (Claude) used for setup guidance and for drafting these notes; this chat to be included verbatim in Appendix A. `hash_evidence.ps1` was written by the analyst. No evidence files (zip or pcap) were uploaded to any AI tool.
 
-## 6. Next step
+## 6. Status
 
-- **Before analysis:** set time display to UTC (View → Time Display Format).
-- Working copy opened in Wireshark 2026-12-02 ~00:40 UTC to confirm it loads; not saved.
-- **After analysis,** log three final hashes with `hash_evidence.ps1`:
-  1. `Working_Copy` pcap, `-CompareTo` the `Original_Evidence` pcap (expect MATCH, `F755444D...D7833`).
-  2. `Original_Evidence` pcap (expect `F755444D...D7833`, unchanged).
-  3. `Original_Evidence` zip (expect `754B777A...0AA573`, unchanged).
-- **Optional second tool,** built into Windows, for each file – record the result and screenshot it:
-
-  ```powershell
-  certutil -hashfile <file> SHA256
-  ```
-
-
+- Analysis completed in two sessions: 2026-12-03 from ~14:46 UTC and 2026-12-04 until 14:49 UTC (Wireshark closed without saving), plus the short evening DNS-check session above.
+- Post-analysis hashes logged as entries 7–9 (all unchanged). No check after the evening session (see above).
+- Analysis record: `Notes/02_analysis_findings.md`.
