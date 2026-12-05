@@ -127,8 +127,4 @@ Custody log entries were never edited or deleted; errors are recorded as correct
 - Public training data only; no real personal data processed.
 - AI assistance (Claude) used for setup and analysis guidance 
 
-## 6. Status
 
-- Analysis completed in two sessions: 2026-12-03 from ~14:46 UTC and 2026-12-04 until 14:49 UTC (Wireshark closed without saving), plus the short evening DNS-check session above.
-- Post-analysis hashes logged as entries 7–9 (all unchanged). No check after the evening session (see above).
-- Analysis record: `Notes/02_analysis_findings.md`.
