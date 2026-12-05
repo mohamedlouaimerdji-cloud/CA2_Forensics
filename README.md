@@ -82,6 +82,6 @@ If PowerShell blocks the script, run `Set-ExecutionPolicy -Scope Process -Execut
 - Public training dataset; hosts and users belong to a lab environment, not real data subjects.
 - Antivirus stayed enabled; nothing was exported from the capture or executed.
 - The publisher's answers page was not read before the analysis.
-- The zip and pcap were never uploaded to an AI tool. An AI assistant (Claude) was used for step-by-step guidance and for drafting notes and report text; this is declared in the report's AI-use appendix.
+- The zip and pcap were never uploaded to an AI tool. An AI assistant (Claude) was used for analysis guidance
 
 All times are UTC.
