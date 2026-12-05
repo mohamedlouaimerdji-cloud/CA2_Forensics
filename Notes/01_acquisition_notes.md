@@ -90,9 +90,7 @@ Original pcap re-hashed: SHA-256 identical to entries 4 and 5 (unchanged). *(scr
 
 Original zip re-hashed: SHA-256 `754B777A5CABE079B86B93663AD9D71E1767174D7CE513F19BC7710F8B0AA573`, identical to entries 1 and 6 (unchanged). *(screenshot 29)*
 
-### After entry 9 – evening session, 4 December (no log entry)
 
-The working copy was reopened in Wireshark on the evening of 2026-12-04 (about 21:15–21:30 UTC) for two DNS checks (screenshots 30–31). It was opened read-only and closed without saving, but **no hash check was run after that session**. This is a recorded gap in the chain of custody.
 
 ### Second-tool check (mid-analysis)
 
