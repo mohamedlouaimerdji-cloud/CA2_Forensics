@@ -13,6 +13,7 @@ Working_Copy/*
 # Files exported from the capture (may contain malware)
 Exports/*
 !Exports/.gitkeep
+!Exports/README.md
 
 # OS clutter
 Thumbs.db
