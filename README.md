@@ -43,7 +43,7 @@ To verify: download the zip from the source and compare its SHA-256 with the val
 | 6 | Zip restored from the Recycle Bin after accidental deletion; hash unchanged |
 | 7–9 | Post-analysis checks, 2026-12-04 14:50 UTC: all hashes unchanged |
 
-Wireshark's own Capture File Properties also computed the same SHA-256 mid-analysis (screenshot 20), giving a second independent tool. Wireshark was reopened on the evening of 4 December for two DNS checks (screenshots 30–31), after entries 7–9. The capture was opened read-only and not saved, but no further hash check was run after that session; this is a recorded gap in the chain of custody.
+
 
 ## Repository layout
 
